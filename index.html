@@ -315,6 +315,8 @@ main{margin-top:14px!important}
 .gb i{display:block;width:22px;height:4px;border-radius:2px}.gb .tu i{background:var(--tu)}.gb .ex i{background:var(--ex)}.gb .eq i{background:var(--eq)}
 .gb small{font-size:12px;font-weight:800;color:var(--soft);margin-top:4px}
 .gb b{font:700 30px/1 var(--serif)!important;letter-spacing:-.02em}.gb b.up{color:var(--ok)!important}.gb b.dn{color:var(--bad)!important}.gb b.z{color:var(--soft)!important}
+/* two even columns on a computer */
+@media(min-width:1000px){.mcols{grid-column:span 12;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;align-items:start}.mcol{display:flex;flex-direction:column;gap:18px;min-width:0}.mcol>*{grid-column:auto!important;grid-row:auto!important;align-self:stretch!important}}
 /* accounts and inquiries apart */
 .card h4.sub{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font:800 12px var(--f);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
 .card h4.sub:first-of-type{margin-top:0}
@@ -503,7 +505,7 @@ function render(offline){
   if(CT.length)h+='<div class="card k-ct"><h2>'+T('Questions?','¿Preguntas?')+'</h2><div class="ctl">'+CT.map(x=>{const tel=String(x.phone||'').replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');return '<div class="ctp"><button class="ctb" aria-expanded="false"><span class="av">'+esc(String(x.name||'?').charAt(0))+'</span><span class="nm"><b>'+esc(x.name||'')+'</b><small>'+T('Call or email','Llamar o escribir')+'</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="ctm"><div class="contact">'+(x.phone?'<a href="tel:+1'+esc(tel)+'">'+ic.tel+'<span><small>'+T('Call','Llamar')+'</small>'+esc(x.phone)+'</span></a>':'')+(x.email?'<a href="mailto:'+esc(x.email)+'">'+ic.mail+'<span><small>'+T('Email','Correo')+'</small>'+esc(x.email)+'</span></a>':'')+'</div></div></div>'}).join('')+'</div></div>';
   h+='<div class="brandf"><img src="logo.png" alt="NextLevelCredit"><span class="bfl" aria-hidden="true"></span><div><b>'+T('Growing with you, step by step','Creciendo contigo, paso a paso')+'</b><a href="https://nextlevelcredit.net" target="_blank" rel="noopener">nextlevelcredit.net</a></div></div>';
   h+='<p class="foot">'+(offline?T('Offline · ','Sin conexión · '):'')+T('Updated ','Actualizado el ')+esc(fd(D.updated))+'<br>'+T('Results vary for each person and cannot be guaranteed.','Los resultados varían según cada persona y no se pueden garantizar.')+'<br><a href="#" id="out" style="color:var(--soft)">'+T('Sign out','Salir')+'</a>'+(pinGet()?' · <a href="#" id="pinoff" style="color:var(--soft)">'+T('Remove PIN','Quitar PIN')+'</a>':'')+'</p></main>';
-  $('app').innerHTML=h;bindLang($('app'));
+  $('app').innerHTML=h;bindLang($('app'));setTimeout(cols,0);
   document.querySelectorAll('.ctb').forEach(b=>b.onclick=()=>{const p=b.parentNode,on=!p.classList.contains('on');document.querySelectorAll('.ctp.on').forEach(x=>{x.classList.remove('on');x.firstChild.setAttribute('aria-expanded','false')});if(on){p.classList.add('on');b.setAttribute('aria-expanded','true')}});
   if($('fig'))chart(s);
   const rd=$('rd'),rn=rd&&rd.querySelector('.now');if(rn)rd.scrollLeft=rn.offsetLeft-rd.clientWidth/2+rn.clientWidth/2;
@@ -516,6 +518,14 @@ function render(offline){
   if($('pinoff'))$('pinoff').onclick=e=>{e.preventDefault();pinPantalla('abrir',()=>{try{localStorage.removeItem(PK())}catch(x){}toast(T('PIN removed','PIN quitado'));render()})};
   $('out').onclick=e=>{e.preventDefault();try{localStorage.removeItem('nlc-code')}catch(x){}CODE='';D=null;login()};
   instalar()}
+/* computer: the cards under the top row go in two columns that fill up evenly (no empty gaps); phones keep one column */
+const COLK=['k-sc','k-res','k-del','k-dis','k-keep','k-rep','inst','k-pin','k-ct'];const WIDE=matchMedia('(min-width:1000px)');
+function cols(){const m=document.querySelector('#app main');if(!m)return;const old=m.querySelector(':scope>.mcols');
+  if(old){const items=[...old.querySelectorAll(':scope>.mcol>*')].sort((a,b)=>(+a.dataset.ord)-(+b.dataset.ord));items.forEach(x=>old.before(x));old.remove()}
+  if(!WIDE.matches)return;const items=[...m.children].filter(x=>COLK.some(k=>x.classList.contains(k)));if(!items.length)return;
+  items.forEach((x,i)=>x.dataset.ord=i);const w=document.createElement('div');w.className='mcols';const L=document.createElement('div'),R=document.createElement('div');L.className='mcol l';R.className='mcol r';w.append(L,R);items[0].before(w);
+  items.forEach(x=>{if(x.id==='inst'&&!x.innerHTML.trim()){R.appendChild(x);return}(L.offsetHeight<=R.offsetHeight?L:R).appendChild(x)})}
+WIDE.addEventListener&&WIDE.addEventListener('change',cols);
 function lista(arr,cls,tag,id){const it=x=>'<div class="li"'+(x._h?' hidden':'')+'><b>'+esc(x.name||'')+(cls==='g'&&NEWK.includes(ikey(x))?'<span class="tag nw">'+T('NEW','NUEVO')+'</span>':'')+'</b><span class="tag '+cls+'">'+esc(tag)+'</span>'+(cls==='g'&&NEWK.includes(ikey(x))?'':'')+'<small>'+(x.bureaus&&x.bureaus.length?'<span class="bs">'+x.bureaus.map(b=>'<i class="'+esc(b)+'">'+esc(b)+'</i>').join('')+'</span>':'')+esc([kind(x.kind),x.detail&&typeof x.detail==='object'?(x.detail[L]||x.detail.en||''):x.detail,x.round?T('round ','ronda ')+x.round:'',x.date?fd(x.date):''].filter(Boolean).join(' · '))+'</small></div>';
   const rows=arr.map((x,i)=>Object.assign({},x,{_h:i>=6}));return '<div>'+rows.map(it).join('')+'</div>'+(arr.length>6?'<button class="more" data-more>'+T('See all ','Ver todos ')+'('+arr.length+')</button>':'')}
 function rango(last){const v=B.map(([k,n])=>[k,+last[k]||0]).filter(x=>x[1]);if(!v.length)return '';const pos=x=>Math.max(0,Math.min(100,(x-300)/550*100));
