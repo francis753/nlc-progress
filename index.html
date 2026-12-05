@@ -383,7 +383,7 @@ const LANGS=()=>'<button data-l="en" class="'+(L==='en'?'on':'')+'">EN</button><
 function bindLang(root){root.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l))}
 /* ---------- sign in with the code ---------- */
 function login(err){
-  clearTimeout(window._calmT);document.documentElement.classList.remove('calm');
+  clearTimeout(window._calmT);document.documentElement.classList.remove('calm');NOV=undefined;
   const LF=[[T('Your 3 scores','Tus 3 puntajes'),T('TransUnion, Experian and Equifax, report by report.','TransUnion, Experian y Equifax, reporte por reporte.')],[T('Every round','Cada ronda'),T('What was removed, what is in dispute and your next update.','Lo que se eliminó, lo que está en disputa y tu próximo update.')],[T('Your progress report','Tu reporte de progreso'),T('The latest PDF, ready to open or save.','El último PDF, listo para abrir o guardar.')]];
   $('app').innerHTML='<div class="lwrap"><aside class="lside" aria-hidden="true"><h2>'+T('Your credit, <em>step by step</em>.','Tu crédito, <em>paso a paso</em>.')+'</h2><ul>'+LF.map(x=>'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>').join('')+'</ul><svg class="lbars" viewBox="0 0 120 90"><rect x="6" y="54" width="24" height="30" rx="5" fill="#7CC3EE"/><rect x="48" y="34" width="24" height="50" rx="5" fill="#4D9DE0"/><rect x="90" y="8" width="24" height="76" rx="5" fill="#FFDD15"/></svg></aside><div class="login"><div class="ltg">'+LANGS()+'</div><img class="lg" src="logo.png" alt="NextLevelCredit"><h1>'+T('Your credit progress','Tu progreso de crédito')+'</h1><p>'+T('Enter the personal access code NextLevelCredit sent you. Keep it private.','Escribe el código personal de acceso que te envió NextLevelCredit. No lo compartas.')+'</p>'+
    '<input class="inp" id="lc" maxlength="12" autocomplete="one-time-code" autocapitalize="characters" placeholder="'+T('CODE','CÓDIGO')+'" value="'+esc(CODE)+'" aria-label="'+T('Code','Código')+'"><div class="err" id="le">'+esc(err||'')+'</div><button class="btn" id="lb">'+T('Continue','Entrar')+'</button></div></div>';
@@ -402,7 +402,7 @@ async function load(){
 /* ---------- what's new since the last visit ---------- */
 const ikey=x=>[x.name,x.kind,typeof x.detail==='object'?JSON.stringify(x.detail):x.detail||'',(x.bureaus||[]).join('')].join('|');
 const SEEN=()=>{try{return JSON.parse(localStorage.getItem('nlc-seen-'+CODE)||'null')}catch(e){return null}};
-function marcarVisto(){try{const s=(D.scores||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));localStorage.setItem('nlc-seen-'+CODE,JSON.stringify({updated:D.updated||'',del:(D.deleted||[]).map(ikey),last:s[s.length-1]||null,fresh:NEWK}))}catch(e){}}
+function marcarVisto(){try{const s=(D.scores||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));localStorage.setItem('nlc-seen-'+CODE,JSON.stringify({updated:D.updated||'',del:(D.deleted||[]).map(ikey),last:s[s.length-1]||null,fresh:[]}))}catch(e){}}
 function novedades(){const seen=SEEN();if(!seen){marcarVisto();return null}
   if((D.updated||'')<=(seen.updated||'')&&!(D.deleted||[]).some(x=>!seen.del.includes(ikey(x))))return null;
   const nuevos=(D.deleted||[]).filter(x=>!seen.del.includes(ikey(x)));
@@ -410,7 +410,7 @@ function novedades(){const seen=SEEN();if(!seen){marcarVisto();return null}
   const cambios=B.map(([k,n])=>({k,n,d:prev[k]&&last[k]?(+last[k])-(+prev[k]):0})).filter(x=>x.d);
   if(!nuevos.length&&!cambios.length)return {solo:true};
   return {nuevos,cambios,keys:nuevos.map(ikey)}}
-let NEWK=[];
+let NEWK=[],NOV;
 function cardNovedades(n){
   const up=n.cambios.filter(x=>x.d>0).length;const lead=n.nuevos.length?(n.nuevos.length===1?T('1 item was deleted from your credit report.','Se eliminó 1 ítem de tu reporte de crédito.'):T(n.nuevos.length+' items were deleted from your credit report.','Se eliminaron '+n.nuevos.length+' ítems de tu reporte de crédito.')):up?T('Your scores went up.','Tus scores subieron.'):T('Here is your latest update.','Esta es tu última actualización.');
   return '<div class="card new k-nov" id="nov"><h2><span>'+(n.nuevos.length||up?'🎉':'📊')+'</span>'+T('New since your last visit','Nuevo desde tu última visita')+'</h2><p>'+esc(lead)+'</p><ul class="nl">'+
@@ -458,12 +458,14 @@ function render(offline){
   const del=D.deleted||[],dis=D.disputing||[],next=D.next||[];
   const cnt=k=>del.filter(x=>x.kind===k).length;
   const pg='';
-  const N=novedades();NEWK=N&&N.keys?N.keys:((SEEN()||{}).fresh||[]);
+  /* "new" shows only on the first open after an update: it is marked as seen right away */
+  if(NOV===undefined||render._d!==D){render._d=D;const n=novedades();if(n){NOV=n;marcarVisto()}else if(NOV===undefined)NOV=null}
+  const N=NOV;NEWK=N&&N.keys?N.keys:[];
   const RN=(D.rounds||[]).find(r=>r.status==='now'),pv0=s.length>1?s[s.length-2]:null;
   let h='<div class="top"><div class="tin"><div class="row"><img class="badge" src="badge.png" alt=""><div class="brand"><b>NextLevelCredit</b><small>'+T('My progress','Mi progreso')+'</small></div><div class="tg">'+LANGS()+'</div></div>'+
    '<div class="hi"><div class="hl"><div class="hp"><div><h1>'+T('Hi, ','Hola, ')+esc(String(D.name||'').split(' ')[0])+'</h1><p>'+T('Client since ','Cliente desde ')+esc(fd(D.since))+'</p></div></div><div class="chips">'+(D.program?'<span class="chip"><i></i>'+T(esc(D.program)+' Program','Programa '+esc(D.program))+'</span>':'')+(RN?'<span class="chip y"><i></i>'+esc(tx(RN.title))+' · '+T('now','ahora')+'</span>':'')+'</div></div>'+
    (s.length?'<div class="hs">'+B.map(([k,n])=>{const v=+last[k]||0,o=pv0?+pv0[k]||0:0,g=v-o;return '<div class="'+k+'"><small>'+n+'</small><b>'+(v||'—')+'</b>'+(pv0&&v&&o?'<em class="'+(g<0?'n':'')+'">'+(g>0?'▲ +'+g:g<0?'▼ '+g:'±0')+' <span>vs '+esc(fm(pv0.date))+'</span></em>':'')+'</div>'}).join('')+'</div>':'')+
-   '</div></div></div><main>'+(N&&!N.solo?cardNovedades(N):'');
+   '</div></div></div><main>'+(N&&!N.solo&&!N.ok?cardNovedades(N):'');
   /* gain */
   /* status: next update + unpaid invoice */
   const dd=s=>{const p=d8(s);if(!p)return null;const t=new Date(),a=Date.UTC(p[0],p[1]-1,p[2]),b=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((a-b)/864e5)};
@@ -519,7 +521,7 @@ function render(offline){
   const rd=$('rd'),rn=rd&&rd.querySelector('.now');if(rn)rd.scrollLeft=rn.offsetLeft-rd.clientWidth/2+rn.clientWidth/2;
   $('app').querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{b.previousElementSibling.querySelectorAll('.li[hidden]').forEach(x=>x.hidden=false);b.remove()});
   if($('rep'))$('rep').onclick=reporte;
-  if($('novok'))$('novok').onclick=()=>{marcarVisto();const c=$('nov');c.style.transition='opacity .3s';c.style.opacity='0';setTimeout(()=>c.remove(),300)};
+  if($('novok'))$('novok').onclick=()=>{if(NOV)NOV.ok=true;const c=$('nov');c.style.transition='opacity .3s';c.style.opacity='0';setTimeout(()=>c.remove(),300)};
   if(N&&!N.solo&&(N.nuevos.length||N.cambios.some(x=>x.d>0))&&!render._conf){render._conf=1;setTimeout(confeti,350)}
   if(N&&N.solo)marcarVisto();
   if($('pinon'))$('pinon').onclick=()=>pinPantalla('crear',cancel=>{if(!cancel)render()});
