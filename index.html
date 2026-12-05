@@ -369,7 +369,8 @@ let CODE='',D=null,deferred=null;
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
 try{CODE=localStorage.getItem('nlc-code')||''}catch(e){}
 const qp=new URLSearchParams(location.search).get('c');
-if(qp){CODE=qp.toUpperCase().replace(/[^A-Z0-9]/g,'');try{localStorage.setItem('nlc-code',CODE)}catch(e){}history.replaceState(null,'',location.pathname)}
+/* the code is never taken from the link: the client types it once (NextLevelCredit sends it to them) */
+if(qp)history.replaceState(null,'',location.pathname);
 function setLang(l){L=l;try{localStorage.setItem('nlc-lang',l)}catch(e){}document.documentElement.lang=l;D?render():login()}
 document.documentElement.lang=L;
 async function api(p){if(!URLS)throw new Error('config');const r=await fetch(URLS+'?'+new URLSearchParams(p),{cache:'no-store'});if(!r.ok)throw new Error('net');return r.json()}
@@ -468,7 +469,7 @@ function render(offline){
    if(NU){const when=nuD===null?'':nuD>1?T('in '+nuD+' days','en '+nuD+' días'):nuD===1?T('tomorrow','mañana'):nuD===0?T('today','hoy'):T('in progress','en proceso');
     s1+='<div class="stt nu"><span class="si">'+ico.cal+'</span><div><small>'+T('Next credit update','Próximo update de crédito')+'</small><b>'+esc(fm(NU))+'</b>'+(when?'<em>'+when+'</em>':'')+'</div></div>';}
    if(IV){const n=ivD!==null&&ivD>=0?ivD:null;
-    s1+='<div class="stt iv'+(n!==null&&n>=15?' late':'')+'"><span class="si">'+ico.inv+'</span><div><small>'+T('Maintenance invoice','Invoice de mantenimiento')+'</small><b>'+T('Unpaid','Impago')+(n!==null?' · '+(n===0?T('since today','desde hoy'):n===1?T('1 day','1 día'):T(n+' days',n+' días')):'')+'</b><em>'+T('Pay it as soon as possible to avoid delays in your process.','Págalo lo antes posible para evitar demoras en tu proceso.')+'</em></div></div>';}
+    s1+='<div class="stt iv'+(n!==null&&n>=15?' late':'')+'"><span class="si">'+ico.inv+'</span><div><small>'+T('Maintenance invoice','Invoice de mantenimiento')+'</small><b>'+T('Unpaid','Impago')+(n!==null?' · '+(n===0?T('since today','desde hoy'):n===1?T('1 day','1 día'):T(n+' days',n+' días')):'')+'</b><em>'+T('Your process is on hold until this invoice is paid: we can’t prepare or send your next letters until then.','Tu proceso queda en pausa hasta que se pague este invoice: no podemos preparar ni enviar tus próximas cartas hasta entonces.')+'</em></div></div>';}
    h+='<div class="card k-st"><div class="sts">'+s1+'</div></div>';
   }
   h+='<div class="card k-gain"><div class="gain"><div class="bars"><svg viewBox="0 0 24 24"><rect x="3" y="13" width="4" height="8" rx="1" fill="#7CC3EE"/><rect x="10" y="9" width="4" height="12" rx="1" fill="#4D9DE0"/><rect x="17" y="4" width="4" height="17" rx="1" fill="#FFDD15"/></svg></div><div>'+
