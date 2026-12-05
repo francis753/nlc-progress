@@ -370,7 +370,7 @@ async function load(){
   let cache=null;try{cache=JSON.parse(localStorage.getItem('nlc-data-'+CODE)||'null')}catch(e){}
   if(pinGet()&&!UNLOCKED){$('app').innerHTML='';return pinPantalla('abrir',()=>{D=null;load()})}
   if(cache&&!D){D=cache;render(true)}else if(!D)$('app').innerHTML='<div class="load">'+T('Loading your progress…','Cargando tu progreso…')+'</div>';
-  try{const j=await api({a:'progress',c:CODE});
+  try{const j=await api({a:'progress',k:CODE});
     if(!j.ok){if(j.error==='code'){try{localStorage.removeItem('nlc-code')}catch(e){}D=null;return login(T('That code was not found. Check the message we sent you.','Ese código no existe. Revisa el mensaje que te enviamos.'))}throw 0}
     D=j.data;try{localStorage.setItem('nlc-data-'+CODE,JSON.stringify(D))}catch(e){}render()}
   catch(e){if(D){render(true);toast(T('Offline: showing the last update','Sin conexión: mostrando la última actualización'))}else $('app').innerHTML='<div class="load">'+T('Could not connect. Check your internet and try again.','No se pudo conectar. Revisa tu internet y vuelve a intentarlo.')+'<br><br><button class="btn sec" onclick="location.reload()">'+T('Try again','Reintentar')+'</button></div>'}}
@@ -519,7 +519,7 @@ function chart(s){const el=$('fig');const draw=()=>{const W=el.clientWidth,H=el.
   el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+T('Scores over time','Scores en el tiempo')+'">'+g+'</svg>'};
   draw();if(window.ResizeObserver){const ro=new ResizeObserver(draw);ro.observe(el)}}
 async function reporte(){if(CFG.demo){toast(T('Demo: in the real app this downloads the client’s PDF report.','Demo: en la app real acá se descarga el PDF del reporte del cliente.'));return}const b=$('rep'),old=b.innerHTML;b.disabled=true;b.textContent=T('Downloading…','Descargando…');
-  try{const j=await api({a:'report',c:CODE});if(!j.ok)throw 0;const bin=Uint8Array.from(atob(j.data),c=>c.charCodeAt(0));const blob=new Blob([bin],{type:'application/pdf'});const u=URL.createObjectURL(blob);
+  try{const j=await api({a:'report',k:CODE});if(!j.ok)throw 0;const bin=Uint8Array.from(atob(j.data),c=>c.charCodeAt(0));const blob=new Blob([bin],{type:'application/pdf'});const u=URL.createObjectURL(blob);
     const a=document.createElement('a');a.href=u;a.download=j.name||'NLC Credit Progress Report.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}
   catch(e){toast(T('Could not download the report. Try again.','No se pudo descargar el reporte. Vuelve a intentarlo.'))}
   b.disabled=false;b.innerHTML=old}
