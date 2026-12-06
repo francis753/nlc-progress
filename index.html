@@ -125,12 +125,20 @@ main{max-width:560px;margin:-52px auto 0;padding:0 14px 36px;display:flex;flex-d
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .leg{display:flex;gap:14px;justify-content:center;font-size:12.5px;font-weight:700;margin-top:6px}
 .leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:14px;height:3px;border-radius:2px}
-.rng{position:relative;margin:34px 2px 4px}
+.rng{position:relative;margin:18px 2px 4px}
 .rng .bar{display:flex;height:12px;border-radius:8px;overflow:hidden}
 .rng .bar i{display:block;height:100%}
 .rng .lab{position:relative;height:16px;font-size:11px;color:var(--soft);margin-top:6px}
 .rng .lab span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .scl{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:12px;color:var(--soft);margin-top:10px}.scl span{display:inline-flex;align-items:center;gap:5px}.scl i{width:9px;height:9px;border-radius:3px}.scl .on{color:var(--ink);font-weight:800}
+.rng .lns{position:relative;margin-top:10px;padding:2px 0}
+.rng .ln{position:relative;height:30px}
+.rng .ln .tr{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:rgba(11,27,51,.08)}
+.rng .ln .dt{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(4,26,54,.3)}
+.rng .ln .pl{position:absolute;top:50%;transform:translateY(-50%);margin-left:12px;white-space:nowrap;font-size:12.5px;font-weight:800;color:var(--ink);background:rgba(255,255,255,.85);padding:1px 7px;border-radius:99px}
+.rng .ln .pl.r{margin:0 12px 0 0}
+.rng .ln .pl em{font-style:normal;font-weight:700;font-size:11.5px}
+.rng .gl{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed rgba(11,27,51,.12)}
 .rng .mk{position:absolute;top:-28px;transform:translateX(-50%);text-align:center;font-size:11px;font-weight:800;white-space:nowrap}
 .rng .mk:after{content:"";display:block;width:0;height:0;margin:2px auto 0;border:5px solid transparent;border-top-color:currentColor}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -600,13 +608,15 @@ function openRep(x,back){const from=(x.acc||x.iq||{}).from;const sc=document.cre
   sc.addEventListener('click',e=>{if(e.target===sc||e.target.closest('.rph button'))close()});sc.querySelector('.rph button').focus()}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.li.rep');if(!el)return;const x=REPS[+el.dataset.rep];if(x)openRep(x,el)});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const el=e.target.closest&&e.target.closest('.li.rep');if(!el)return;e.preventDefault();const x=REPS[+el.dataset.rep];if(x)openRep(x,el)});
-function rango(last){const v=B.map(([k,n])=>[k,+last[k]||0]).filter(x=>x[1]);if(!v.length)return '';const pos=x=>Math.max(0,Math.min(100,(x-300)/550*100));
+function rango(last){const v=B.map(([k,n])=>[k,n,+last[k]||0]).filter(x=>x[2]);if(!v.length)return '';const pos=x=>Math.max(0,Math.min(100,(x-300)/550*100));
   const seg=[[300,579,'#E5533D',T('Poor','Malo')],[580,669,'#F5A623',T('Fair','Regular')],[670,739,'#A6C93A',T('Good','Bueno')],[740,799,'#34B36B',T('Very good','Muy bueno')],[800,850,'#17834A',T('Exceptional','Excelente')]];
-  const rows=[];const mk=v.slice().sort((a,b)=>a[1]-b[1]).map(([k,x])=>{const p=pos(x);let r=rows.findIndex(q=>p-q>=16);if(r<0){r=rows.length;rows.push(p)}else rows[r]=p;
-    return '<span class="mk" style="left:'+Math.min(Math.max(p,6),94)+'%;top:'+(-26-r*19)+'px;color:var(--'+k+')">'+k.toUpperCase()+' '+x+'</span>'}).join('');
-  const where=seg.find(s=>{const avg=v.reduce((a,b)=>a+b[1],0)/v.length;return avg>=s[0]&&avg<=s[1]});
-  return '<div class="rng" style="margin-top:'+(34+(rows.length-1)*19)+'px">'+mk+'<div class="bar">'+seg.map(s=>'<i style="width:'+((s[1]-s[0]+1)/551*100)+'%;background:'+s[2]+'"></i>').join('')+'</div>'+
-   '<div class="lab">'+[580,670,740,800].map(n=>'<span style="left:'+pos(n)+'%">'+n+'</span>').join('')+'</div></div>'+
+  const avg=v.reduce((a,b)=>a+b[2],0)/v.length;const where=seg.find(s=>avg>=s[0]&&avg<=s[1]);
+  /* one lane per bureau under the color bar: nothing overlaps, even when two scores are almost the same */
+  const lanes=v.map(([k,n,x])=>{const p=pos(x),right=p>72;const sg=seg.find(s=>x>=s[0]&&x<=s[1])||seg[0];
+    return '<div class="ln"><span class="tr"></span><span class="dt" style="left:'+p+'%;background:var(--'+k+')"></span><span class="pl'+(right?' r':'')+'" style="'+(right?'right:'+(100-p)+'%':'left:'+p+'%')+'"><b style="color:var(--'+k+')">'+esc(n)+'</b> '+x+' <em style="color:'+sg[2]+'">'+esc(sg[3])+'</em></span></div>'}).join('');
+  return '<div class="rng"><div class="bar">'+seg.map(s=>'<i style="width:'+((s[1]-s[0]+1)/551*100)+'%;background:'+s[2]+'"></i>').join('')+'</div>'+
+   '<div class="lab">'+[580,670,740,800].map(n=>'<span style="left:'+pos(n)+'%">'+n+'</span>').join('')+'</div>'+
+   '<div class="lns">'+[580,670,740,800].map(n=>'<i class="gl" style="left:'+pos(n)+'%"></i>').join('')+lanes+'</div></div>'+
    '<div class="scl">'+seg.map(s=>'<span'+(s===where?' class="on"':'')+'><i style="background:'+s[2]+'"></i>'+s[3]+'</span>').join('')+'</div>'}
 function chart(s){const el=$('fig');const draw=()=>{const W=el.clientWidth,H=el.clientHeight,p={l:30,r:10,t:10,b:22};
   const vals=s.flatMap(x=>B.map(([k])=>+x[k]).filter(Boolean));let lo=Math.floor((Math.min(...vals)-10)/20)*20,hi=Math.ceil((Math.max(...vals)+10)/20)*20;

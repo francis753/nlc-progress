@@ -1,5 +1,5 @@
 // Keeps the app on the phone so it opens fast, even offline. Every file is checked against the server first (no stale copies); the saved copy is only used offline.
-const V = 'nlc-progress-v29';
+const V = 'nlc-progress-v30';
 const FILES = ['./', 'index.html', 'config.js?v=26', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'logo.png', 'badge.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
