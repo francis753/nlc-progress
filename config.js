@@ -3,9 +3,10 @@ window.NLC_APP = {
   // Paste the Google "web app" URL between the quotes (it ends in /exec).
   url: 'https://script.google.com/macros/s/AKfycbyQ8R7ewZPP0YsNmEV0XdtVeI3sDpDbeNDUDjQ2jj_mG7J3EIi2v1DjPyCo_rsPsy4c/exec',
   // Contact shown at the bottom of the app (leave '' to hide one).
+  // lang: which language(s) each person handles: 'en', 'es' or ['en', 'es']
   contacts: [
-    { name: 'Sylvia', phone: '(480) 828-4993', email: 'sylvia.rios0916@gmail.com' },
-    { name: 'Francis', phone: '(602) 492-5146', email: 'francis@nextlevelcredit.net' }
+    { name: 'Sylvia', phone: '(480) 828-4993', email: 'sylvia.rios0916@gmail.com', lang: 'en' },
+    { name: 'Francis', phone: '(602) 492-5146', email: 'francis@nextlevelcredit.net', lang: ['en', 'es'] }
   ],
   // "Keep in mind": shown to every client (the platform can add extra lines for each client).
   keepInMind: [
