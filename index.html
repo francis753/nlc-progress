@@ -344,6 +344,10 @@ main{margin-top:14px!important}
 .stt em{display:block;font-style:normal;font-size:13.5px;color:var(--ink2);margin-top:2px}
 .stt.nu em{color:var(--blue);font-weight:700}
 .stt.iv{background:linear-gradient(135deg,rgba(255,244,200,.85),rgba(255,255,255,.7));border-color:rgba(214,170,0,.35)}
+.stt.pu{background:linear-gradient(135deg,rgba(255,226,204,.9),rgba(255,255,255,.7));border-color:rgba(230,120,40,.4)}
+.stt.pu .si{background:#E8792B;color:#fff}
+.stt.pu b{color:#B5531A}
+.stt.pu q{display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--ink);quotes:none}
 .stt.iv .si{background:#D4A800;color:#fff}
 .stt.iv b{color:#8A6A00}
 .stt.iv.late{background:linear-gradient(135deg,rgba(255,226,226,.88),rgba(255,255,255,.7));border-color:rgba(200,40,40,.3)}
@@ -523,10 +527,13 @@ function render(offline){REPS=[];
   const dd=s=>{const p=d8(s);if(!p)return null;const t=new Date(),a=Date.UTC(p[0],p[1]-1,p[2]),b=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((a-b)/864e5)};
   const NU=D.nextUpdate&&(D.nextUpdate.date||D.nextUpdate),nuD=NU?dd(NU):null;
   const IV=D.invoice&&D.invoice.status==='unpaid'?D.invoice:null,ivD=IV&&IV.since?-dd(IV.since):null;
-  if(NU||IV){
+  const PU=D.pending&&D.pending.date?D.pending:null;
+  if(NU||IV||PU){
    const ico={cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>',inv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h9l4 4V21.5l-2.5-1.5-2.5 1.5-2.5-1.5-2.5 1.5-2.5-1.5-2.5 1.5V3.5a1 1 0 0 1 1-1z"/><path d="M9 9h6M9 13h6"/></svg>'};
    let s1='';
-   if(NU){const when=nuD===null?'':nuD>1?T('in '+nuD+' days','en '+nuD+' días'):nuD===1?T('tomorrow','mañana'):nuD===0?T('today','hoy'):T('in progress','en proceso');
+   /* the credit update could not be done (marked pending by the team, with the reason) */
+   if(PU)s1+='<div class="stt pu"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span><div><small>'+T('Credit update on hold','Update de crédito en pausa')+'</small><b>'+esc(fm(PU.date))+'</b><em>'+T('We couldn’t complete your credit update yet. Once this is solved we’ll finish it:','Todavía no pudimos hacer su update de crédito. Apenas se resuelva esto, lo terminamos:')+'</em>'+(PU.why?'<q>'+esc(PU.why)+'</q>':'')+'</div></div>';
+   if(NU&&!(PU&&nuD!==null&&nuD<=0)){const when=nuD===null?'':nuD>1?T('in '+nuD+' days','en '+nuD+' días'):nuD===1?T('tomorrow','mañana'):nuD===0?T('today','hoy'):T('in progress','en proceso');
     s1+='<div class="stt nu"><span class="si">'+ico.cal+'</span><div><small>'+T('Next credit update','Próximo update de crédito')+'</small><b>'+esc(fm(NU))+'</b>'+(when?'<em>'+when+'</em>':'')+'</div></div>';}
    if(IV){const n=ivD!==null&&ivD>=0?ivD:null;
     s1+='<div class="stt iv'+(n!==null&&n>=15?' late':'')+'"><span class="si">'+ico.inv+'</span><div><small>'+T('Maintenance invoice','Invoice de mantenimiento')+'</small><b>'+T('Unpaid','Impago')+(n!==null?' · '+(n===0?T('since today','desde hoy'):n===1?T('1 day','1 día'):T(n+' days',n+' días')):'')+'</b><em>'+T('Your process is on hold until this invoice is paid: we can’t prepare or send your next letters until then.','Tu proceso queda en pausa hasta que se pague este invoice: no podemos preparar ni enviar tus próximas cartas hasta entonces.')+'</em></div></div>';}
